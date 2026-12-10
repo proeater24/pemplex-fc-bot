@@ -1,0 +1,35 @@
+name: PEMPLEX FC auto bot
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # every 5 minutes (GitHub may start runs a few minutes late)
+  workflow_dispatch: {}      # "Run workflow" button for a manual run
+
+concurrency:
+  group: autobot
+  cancel-in-progress: false
+
+permissions:
+  contents: write            # only used to keep the schedule alive (see last step)
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run bot
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          GUILD_ID: ${{ vars.GUILD_ID }}
+        run: python3 bot.py
+      - name: Keep schedule alive
+        # GitHub pauses scheduled workflows after 60 days with no commits. Commit a date stamp every 30 days.
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt 2592000 ]; then
+            date -u +%F > .keepalive
+            git config user.name "pemplex-autobot"
+            git config user.email "actions@users.noreply.github.com"
+            git add .keepalive && git commit -m "keepalive" && git push
+          fi
