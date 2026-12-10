@@ -24,8 +24,16 @@ import zlib
 DRY = "--dry" in sys.argv
 API = "https://discord.com/api/v10"
 HERE = pathlib.Path(__file__).parent
-TOKEN = os.environ.get("BOT_TOKEN") or (HERE.parent / "token.txt").read_text(encoding="utf-8-sig").strip()
-GUILD = os.environ.get("GUILD_ID") or "1579495765561184346"
+TOKEN = "".join((os.environ.get("BOT_TOKEN") or "").split()).strip('"\'')
+if TOKEN.lower().startswith("bot"):
+    TOKEN = TOKEN[3:]
+if not TOKEN:
+    tf = HERE.parent / "token.txt"
+    if not tf.exists():
+        raise SystemExit("ERROR: BOT_TOKEN secret is missing or empty. Add it under Settings > Secrets and variables > Actions > Secrets, named exactly BOT_TOKEN.")
+    TOKEN = tf.read_text(encoding="utf-8-sig").strip()
+GUILD = "".join((os.environ.get("GUILD_ID") or "1579495765561184346").split())
+print(f"token length {len(TOKEN)}, parts {TOKEN.count('.') + 1}, guild {GUILD}", flush=True)
 G = f"/guilds/{GUILD}"
 DIVISION = 4
 GREEN = 0x00FF35
@@ -56,6 +64,8 @@ def api(method, path, body=None):
             if e.code == 429:
                 time.sleep(float(json.loads(text).get("retry_after", 2)) + 0.3)
                 continue
+            if e.code == 401:
+                raise SystemExit("ERROR: Discord says the token is wrong (401). Re-paste BOT_TOKEN: only the token text, no spaces or quotes.")
             raise RuntimeError(f"{method} {path} failed {e.code}: {text[:300]}")
     raise RuntimeError(f"{method} {path}: rate limited too often")
 
