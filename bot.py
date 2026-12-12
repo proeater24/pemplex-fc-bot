@@ -1,7 +1,7 @@
 """PEMPLEX FC auto bot (runs on GitHub Actions every 5 minutes, or locally).
 Each run:
  1. keeps a live ROSTER card in #announcements (S / A / B tier + staff), edited in place when anything changes
- 2. signings (first tier role) -> #announcements, tier moves -> #team-chat, welcome ping in the new tier chat
+ 2. signings (first tier role) -> #signings, tier moves -> #team-chat, welcome ping in the new tier chat
  3. Monday 12:00 UK: availability poll in #team-chat + staff digest in #recruitment-management
  4. recruitment challenge end: closing post in #announcements
 Memory is kept in a hidden Discord channel (#bot-memory in the ARCHIVE category), so nothing about members is stored here.
@@ -198,7 +198,7 @@ if old is not None:
             continue
         who = f"<@{uid}>"
         if a is None:
-            post(chans["announcements"], card(f"## ✍️  NEW SIGNING\n{who} has signed for **Pemplex FC** and joins **{b}**.\nWelcome to the club. Earn your place."))
+            post(chans.get("signings", chans["announcements"]), card(f"## ✍️  NEW SIGNING\n{who} has signed for **Pemplex FC** and joins **{b}**.\nWelcome to the club. Earn your place."))
             log(f"signing {uid} -> {b}")
         elif b is None:
             post(chans["team-chat"], card(f"### 👋 Roster change\n{who} is no longer on the roster (was **{a}**)."))
