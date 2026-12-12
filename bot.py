@@ -191,12 +191,22 @@ if sig != state.get("roster_sig"):
 # ---------- 2. signings and tier moves ----------
 order = [t for t, _, _ in TIERS]
 old = state.get("tier_of")
+# the Cloudflare Worker posts signings instantly; skip anyone it already posted
+already = ""
+if chans.get("signings"):
+    try:
+        already = json.dumps(api("GET", f"/channels/{chans['signings']}/messages?limit=100"))
+    except Exception:
+        already = ""
 if old is not None:
     for uid in set(old) | set(tier_now):
         a, b = old.get(uid), tier_now.get(uid)
         if a == b:
             continue
         who = f"<@{uid}>"
+        if a is None and who in already:
+            log(f"signing {uid} already posted by the Worker")
+            continue
         if a is None:
             post(chans.get("signings", chans["announcements"]), card(f"## ✍️  NEW SIGNING\n{who} has signed for **Pemplex FC** and joins **{b}**.\nWelcome to the club. Earn your place."))
             log(f"signing {uid} -> {b}")
