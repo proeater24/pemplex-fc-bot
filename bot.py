@@ -35,7 +35,7 @@ if not TOKEN:
 GUILD = "".join((os.environ.get("GUILD_ID") or "1579495765561184346").split())
 print(f"token length {len(TOKEN)}, parts {TOKEN.count('.') + 1}, guild {GUILD}", flush=True)
 G = f"/guilds/{GUILD}"
-DIVISION = 4
+DIVISION = 3
 GREEN = 0x00FF35
 FOOT = "-# <:pemplex:1579514983627362334> **PEMPLEX FC**  •  EARN YOUR PLACE."
 TIERS = [("S Tier", "🟥", "s-tier-chat"), ("A Tier", "🟦", "a-tier-chat"), ("B Tier", "🟪", "b-tier-chat")]
