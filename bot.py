@@ -35,7 +35,7 @@ if not TOKEN:
 GUILD = "".join((os.environ.get("GUILD_ID") or "1579495765561184346").split())
 print(f"token length {len(TOKEN)}, parts {TOKEN.count('.') + 1}, guild {GUILD}", flush=True)
 G = f"/guilds/{GUILD}"
-DIVISION = 2
+DIVISION = 1
 GREEN = 0x00FF35
 FOOT = "-# <:pemplex:1579514983627362334> **PEMPLEX FC**  •  EARN YOUR PLACE."
 TIERS = [("S Tier", "🟥", "s-tier-chat"), ("A Tier", "🟦", "a-tier-chat"), ("B Tier", "🟪", "b-tier-chat")]
@@ -155,7 +155,7 @@ now = int(time.time())
 tier_now = {uid: tier_of(m) for uid, m in members.items() if tier_of(m)}
 
 # ---------- 1. live roster card ----------
-blocks = [f"## ⚽  PEMPLEX FC ROSTER\n**Division {DIVISION}**  •  target **Division 1**  •  **{len(tier_now)}** players"]
+blocks = [f"## ⚽  PEMPLEX FC ROSTER\n**Division {DIVISION}**  •  target **#1 in Division 1**  •  **{len(tier_now)}** players"]
 for t, icon, _ in TIERS:
     ids = sorted([u for u, x in tier_now.items() if x == t], key=lambda u: name(members[u]).lower())
     body = "\n".join(f"> <@{u}>" for u in ids) or "> -# no players yet"
